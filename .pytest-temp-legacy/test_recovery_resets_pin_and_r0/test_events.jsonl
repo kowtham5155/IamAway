@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-10T06:27:17.723773+00:00", "event": "owner_pin_recovery", "outcome": "success"}
+{"timestamp": "2026-12-10T06:27:18.302808+00:00", "event": "pin_authentication_failed", "outcome": "failure"}

@@ -1,0 +1,8 @@
+{
+    "algorithm": "pbkdf2_sha256",
+    "iterations": 600000,
+    "salt": "de69bb9d5c7202724288976b401d9819",
+    "password_hash": "153546f87d943f67d72f8cbf947681e2c3726fb64c6d57c6f74ef7fea44ab7f6",
+    "recovery_salt": "8253fbb0e700f0de447fbea1faccd88e",
+    "recovery_hash": "eba565742974befdfbd0c494ce18d99603755129dde84744ef57d89489ba50b9"
+}

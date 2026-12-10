@@ -1,0 +1,17 @@
+{
+    "app_name": "IamAway",
+    "version": "0.1.0",
+    "away_mode": {
+        "enabled": false
+    },
+    "monitoring": {
+        "enabled": false,
+        "camera_enabled": false
+    },
+    "notifications": {
+        "telegram_enabled": false
+    },
+    "security": {
+        "require_owner_recovery": true
+    }
+}
