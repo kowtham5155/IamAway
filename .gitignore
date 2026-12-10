@@ -11,3 +11,7 @@ build/
 *.egg-info/
 cli_recovery.txt
 events.jsonl
+
+# Temporary test and profiling artifacts
+.pytest-temp-*/
+*.prof
