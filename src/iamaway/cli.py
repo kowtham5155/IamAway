@@ -26,6 +26,7 @@ from iamaway.core.security import (
     setup_owner_credentials,
 )
 from iamaway.logger import setup_logging
+from iamaway.monitoring.camera import CameraError
 from iamaway.monitoring.detection import (
     analyze_event_patterns,
     classify_windows_events,
@@ -228,6 +229,21 @@ def run_camera_capture(args: argparse.Namespace) -> int:
     return 0
 
 
+COMMANDS = {
+    "init": run_init,
+    "status": run_status,
+    "config-check": run_config_check,
+    "owner-setup": run_owner_setup,
+    "owner-recover": run_owner_recover,
+    "events": run_events,
+    "windows-events": run_windows_events,
+    "detect": run_detect,
+    "away-on": run_away_on,
+    "away-off": run_away_off,
+    "camera-capture": run_camera_capture,
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run a CLI command and convert expected application errors to exit codes."""
     parser = build_parser()
@@ -241,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         AwayModeError,
         EventHistoryError,
         WindowsEventError,
+        CameraError,
         OSError,
         ValueError,
         RuntimeError,
