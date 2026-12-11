@@ -15,7 +15,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
     "monitoring": {
         "enabled": False,
-        "camera_enabled": False
+        "camera_enabled": False,
+        "poll_interval_seconds": 15
     },
     "notifications": {
         "telegram_enabled": False
@@ -62,6 +63,12 @@ def validate_config(config: dict[str, Any]) -> None:
             raise ConfigError(
                 f"{section}.{field} must be true or false."
             )
+
+    poll_interval = config["monitoring"].get("poll_interval_seconds", 15)
+    if type(poll_interval) is not int or not 5 <= poll_interval <= 300:
+        raise ConfigError(
+            "monitoring.poll_interval_seconds must be an integer from 5 to 300."
+        )
 
 
 def create_default_config(path: Path | None = None) -> Path:
