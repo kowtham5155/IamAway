@@ -14,6 +14,7 @@ from iamaway.config import (
     ConfigError,
     create_default_config,
     load_config,
+    save_config,
 )
 from iamaway.core.away_mode import (
     AwayModeError,
@@ -37,6 +38,7 @@ from iamaway.monitoring.windows_events import (
     read_windows_events,
 )
 from iamaway.paths import ensure_app_directories
+from iamaway.monitoring.worker import MonitoringError, get_monitoring_status, run_monitor_worker, start_monitoring, stop_monitoring
 from iamaway.state import StateError, load_state, update_state
 
 
@@ -51,6 +53,10 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("init", help="Initialize IamAway.")
     subparsers.add_parser("status", help="Show application status.")
     subparsers.add_parser("config-check", help="Validate configuration.")
+    subparsers.add_parser("monitoring-start", help="Enable and start background monitoring.")
+    subparsers.add_parser("monitoring-stop", help="Stop and disable background monitoring.")
+    subparsers.add_parser("monitoring-status", help="Show background worker status.")
+    subparsers.add_parser("monitor-worker", help=argparse.SUPPRESS)
 
     subparsers.add_parser("owner-setup", help="Set up the owner PIN.")
     subparsers.add_parser("owner-recover", help="Recover the owner PIN.")
@@ -126,6 +132,8 @@ def run_status(_args: argparse.Namespace) -> int:
     print(f"Away Mode: {'ACTIVE' if state['away_mode_active'] else 'INACTIVE'}")
     print(f"Monitoring: {'ENABLED' if config['monitoring']['enabled'] else 'DISABLED'}")
     print(f"Camera: {'ENABLED' if config['monitoring']['camera_enabled'] else 'DISABLED'}")
+    worker = get_monitoring_status()
+    print(f"Monitoring Worker: {'RUNNING' if worker['running'] else 'STOPPED'}")
     return 0
 
 
@@ -133,6 +141,44 @@ def run_config_check(_args: argparse.Namespace) -> int:
     load_config()
     print("Configuration is valid.")
     return 0
+
+
+def run_monitoring_start(_args: argparse.Namespace) -> int:
+    config = load_config()
+    config["monitoring"]["enabled"] = True
+    save_config(config)
+    pid = start_monitoring()
+    print(f"Background monitoring started (PID: {pid}).")
+    return 0
+
+
+def run_monitoring_stop(_args: argparse.Namespace) -> int:
+    stopped = stop_monitoring()
+    config = load_config()
+    config["monitoring"]["enabled"] = False
+    save_config(config)
+    print(
+        "Stop requested. The worker will exit shortly."
+        if stopped else "Background monitoring is not running."
+    )
+    return 0
+
+
+def run_monitoring_status(_args: argparse.Namespace) -> int:
+    config = load_config()
+    worker = get_monitoring_status()
+    print("Background Monitoring")
+    print("=====================")
+    print(f"Enabled in config: {'YES' if config['monitoring']['enabled'] else 'NO'}")
+    print(f"Worker: {'RUNNING' if worker['running'] else 'STOPPED'}")
+    print(f"PID: {worker['pid'] if worker['pid'] else 'N/A'}")
+    print(f"Last poll: {worker['last_poll'] or 'Not yet'}")
+    print(f"Last error: {worker['last_error'] or 'None'}")
+    return 0
+
+
+def run_monitor_worker_command(_args: argparse.Namespace) -> int:
+    return run_monitor_worker()
 
 
 def run_owner_setup(_args: argparse.Namespace) -> int:
@@ -233,6 +279,10 @@ COMMANDS = {
     "init": run_init,
     "status": run_status,
     "config-check": run_config_check,
+    "monitoring-start": run_monitoring_start,
+    "monitoring-stop": run_monitoring_stop,
+    "monitoring-status": run_monitoring_status,
+    "monitor-worker": run_monitor_worker_command,
     "owner-setup": run_owner_setup,
     "owner-recover": run_owner_recover,
     "events": run_events,
@@ -258,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
         EventHistoryError,
         WindowsEventError,
         CameraError,
+        MonitoringError,
         OSError,
         ValueError,
         RuntimeError,
