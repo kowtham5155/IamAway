@@ -101,19 +101,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     camera_parser.add_argument("--camera-index", type=int, default=0)
 
-    subparsers.add_parser(
-        "telegram-test",
-        help="Send a test message using configured Telegram credentials.",
-    )
-
-    queue_add_parser = subparsers.add_parser(
-        "queue-add", help="Add a photo to the protected notification retry queue."
-    )
-    queue_add_parser.add_argument("photo", type=Path)
-    queue_add_parser.add_argument("--caption", default="")
-
-    subparsers.add_parser("queue-status", help="Show notification queue status.")
-    subparsers.add_parser("queue-retry", help="Retry pending notifications.")
 
     return parser
 
@@ -239,55 +226,6 @@ def run_camera_capture(args: argparse.Namespace) -> int:
     )
     print(f"Photo captured: {output}")
     return 0
-
-
-def run_telegram_test(_args: argparse.Namespace) -> int:
-    from iamaway.notifications.telegram import send_message
-
-    send_message("IamAway test notification.")
-    print("Test notification sent.")
-    return 0
-
-
-def run_queue_add(args: argparse.Namespace) -> int:
-    from iamaway.notifications.retry_queue import enqueue
-
-    count = enqueue(str(args.photo), args.caption)
-    print(f"Photo added to retry queue. Pending items: {count}")
-    return 0
-
-
-def run_queue_status(_args: argparse.Namespace) -> int:
-    from iamaway.notifications.retry_queue import queue_status
-
-    print(json.dumps(queue_status(), indent=2))
-    return 0
-
-
-def run_queue_retry(_args: argparse.Namespace) -> int:
-    from iamaway.notifications.retry_queue import retry_pending
-
-    print(json.dumps(retry_pending(), indent=2))
-    return 0
-
-
-COMMANDS = {
-    "init": run_init,
-    "status": run_status,
-    "config-check": run_config_check,
-    "owner-setup": run_owner_setup,
-    "owner-recover": run_owner_recover,
-    "events": run_events,
-    "windows-events": run_windows_events,
-    "detect": run_detect,
-    "away-on": run_away_on,
-    "away-off": run_away_off,
-    "camera-capture": run_camera_capture,
-    "telegram-test": run_telegram_test,
-    "queue-add": run_queue_add,
-    "queue-status": run_queue_status,
-    "queue-retry": run_queue_retry,
-}
 
 
 def main(argv: list[str] | None = None) -> int:
