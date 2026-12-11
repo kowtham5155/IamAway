@@ -105,13 +105,8 @@ def start_monitoring() -> int:
         if not log_handle.closed:
             log_handle.close()
 
-    _write_json(STATUS_FILE, {
-        "pid": process.pid,
-        "started_at": _utc_now(),
-        "last_poll": None,
-        "last_error": None,
-        "cursors": {},
-    })
+    # The child process owns the status file after launch. Avoid a parent/child
+    # write race that could overwrite the worker's initial cursor state.
     return process.pid
 
 
