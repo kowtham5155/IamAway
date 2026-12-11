@@ -38,7 +38,13 @@ from iamaway.monitoring.windows_events import (
     read_windows_events,
 )
 from iamaway.paths import ensure_app_directories
-from iamaway.monitoring.worker import MonitoringError, get_monitoring_status, run_monitor_worker, start_monitoring, stop_monitoring
+from iamaway.monitoring.worker import (
+    MonitoringError,
+    get_monitoring_status,
+    run_monitor_worker,
+    start_monitoring,
+    stop_monitoring,
+)
 from iamaway.state import StateError, load_state, update_state
 
 
@@ -53,9 +59,15 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("init", help="Initialize IamAway.")
     subparsers.add_parser("status", help="Show application status.")
     subparsers.add_parser("config-check", help="Validate configuration.")
-    subparsers.add_parser("monitoring-start", help="Enable and start background monitoring.")
-    subparsers.add_parser("monitoring-stop", help="Stop and disable background monitoring.")
-    subparsers.add_parser("monitoring-status", help="Show background worker status.")
+    subparsers.add_parser(
+        "monitoring-start", help="Enable and start background monitoring."
+    )
+    subparsers.add_parser(
+        "monitoring-stop", help="Stop and disable background monitoring."
+    )
+    subparsers.add_parser(
+        "monitoring-status", help="Show background worker status."
+    )
     subparsers.add_parser("monitor-worker", help=argparse.SUPPRESS)
 
     subparsers.add_parser("owner-setup", help="Set up the owner PIN.")
