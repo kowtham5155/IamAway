@@ -9,9 +9,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from iamaway.config import load_config
-from iamaway.paths import ensure_app_directories, get_app_data_dir, get_data_dir, get_logs_dir
+from iamaway.paths import (
+    ensure_app_directories,
+    get_app_data_dir,
+    get_data_dir,
+    get_logs_dir,
+)
 from iamaway.monitoring.detection import classify_windows_event
-from iamaway.monitoring.windows_events import WindowsEventError, read_windows_events
+from iamaway.monitoring.windows_events import (
+    WindowsEventError,
+    read_windows_events,
+)
 
 STATUS_FILE = get_data_dir() / "monitoring.json"
 STOP_FILE = get_data_dir() / "monitoring.stop"
@@ -21,14 +29,14 @@ LOG_NAMES = ("Security", "System")
 DEFAULT_POLL_SECONDS = 15
 
 
+class MonitoringError(Exception):
+    """Raised when background monitoring cannot be controlled."""
+
+
 def _validate_poll_interval(value: int) -> int:
     if type(value) is not int or not 5 <= value <= 300:
         raise MonitoringError("poll_interval_seconds must be between 5 and 300.")
     return value
-
-
-class MonitoringError(Exception):
-    """Raised when background monitoring cannot be controlled."""
 
 
 def _utc_now() -> str:
@@ -179,7 +187,10 @@ def run_monitor_worker(max_cycles: int | None = None) -> int:
                 try:
                     events = read_windows_events(log_name, 100)
                     events = sorted(
-                        (event for event in events if type(event.get("RecordId")) is int),
+                        (
+                            event for event in events
+                            if type(event.get("RecordId")) is int
+                        ),
                         key=lambda event: event["RecordId"],
                     )
                     cursor = state["cursors"].get(log_name)
