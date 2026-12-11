@@ -21,6 +21,12 @@ LOG_NAMES = ("Security", "System")
 DEFAULT_POLL_SECONDS = 15
 
 
+def _validate_poll_interval(value: int) -> int:
+    if type(value) is not int or not 5 <= value <= 300:
+        raise MonitoringError("poll_interval_seconds must be between 5 and 300.")
+    return value
+
+
 class MonitoringError(Exception):
     """Raised when background monitoring cannot be controlled."""
 
@@ -150,9 +156,9 @@ def run_monitor_worker(max_cycles: int | None = None) -> int:
     if not monitoring.get("enabled", False):
         raise MonitoringError("Monitoring is disabled in configuration.")
 
-    interval = monitoring.get("poll_interval_seconds", DEFAULT_POLL_SECONDS)
-    if type(interval) is not int or not 5 <= interval <= 300:
-        raise MonitoringError("poll_interval_seconds must be between 5 and 300.")
+    interval = _validate_poll_interval(
+        monitoring.get("poll_interval_seconds", DEFAULT_POLL_SECONDS)
+    )
 
     ensure_app_directories()
     state = _read_json(STATUS_FILE)
